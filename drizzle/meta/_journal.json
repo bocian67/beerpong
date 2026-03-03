@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1772396209340,
+      "tag": "0000_youthful_reptil",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1772398335715,
+      "tag": "0001_unique_pet_avengers",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1772399236237,
+      "tag": "0002_mute_scarlet_spider",
+      "breakpoints": true
+    }
+  ]
+}
