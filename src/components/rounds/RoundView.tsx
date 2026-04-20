@@ -9,7 +9,7 @@ import { UnassignedPanel } from "./UnassignedPanel";
 import { PoolGroup } from "./PoolGroup";
 import { Standings } from "./Standings";
 import { Button } from "@/components/ui/Button";
-import type { MatchWithTeams, RoundWithMatches, Team, Pool } from "@/lib/types";
+import type { MatchWithTeams, RoundWithMatches, Team, Pool, Player } from "@/lib/types";
 
 interface RoundViewProps {
   round: RoundWithMatches;
@@ -17,6 +17,7 @@ interface RoundViewProps {
   allTeams: Team[];
   eligibleTeams: Team[];
   pools: Pool[];
+  playersMap: Map<number, Player[]>;
 }
 
 export function RoundView({
@@ -25,6 +26,7 @@ export function RoundView({
   allTeams,
   eligibleTeams,
   pools,
+  playersMap,
 }: RoundViewProps) {
   const [isPending, startTransition] = useTransition();
   const [showPoolInput, setShowPoolInput] = useState(false);
@@ -206,6 +208,7 @@ export function RoundView({
               allTeams={allTeams}
               tournamentId={tournamentId}
               roundId={round.id}
+              playersMap={playersMap}
             />
           ))}
         </div>
@@ -228,6 +231,7 @@ export function RoundView({
                     match={match}
                     tournamentId={tournamentId}
                     roundId={round.id}
+                    playersMap={playersMap}
                   />
                 ))}
               </div>

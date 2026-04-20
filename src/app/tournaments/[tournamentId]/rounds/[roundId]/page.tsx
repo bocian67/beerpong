@@ -1,12 +1,12 @@
 export const dynamic = "force-dynamic";
 
 import { db } from "@/db";
-import { rounds, matches, teams, pools } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { rounds, matches, teams, players, pools } from "@/db/schema";
+import { eq, inArray } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { RoundView } from "@/components/rounds/RoundView";
 import { getEligibleTeams } from "@/lib/tournament";
-import type { RoundWithMatches, MatchWithTeams } from "@/lib/types";
+import type { RoundWithMatches, MatchWithTeams, Player } from "@/lib/types";
 
 export default async function RoundPage({
   params,
@@ -24,6 +24,18 @@ export default async function RoundPage({
     .select()
     .from(teams)
     .where(eq(teams.tournamentId, tId));
+
+  const teamIds = allTeams.map((t) => t.id);
+  const allPlayers: Player[] = teamIds.length > 0
+    ? await db.select().from(players).where(inArray(players.teamId, teamIds))
+    : [];
+
+  const playersMap = new Map<number, Player[]>();
+  for (const p of allPlayers) {
+    const arr = playersMap.get(p.teamId) ?? [];
+    arr.push(p);
+    playersMap.set(p.teamId, arr);
+  }
 
   const teamMap = new Map(allTeams.map((t) => [t.id, t]));
 
@@ -65,6 +77,7 @@ export default async function RoundPage({
         allTeams={allTeams}
         eligibleTeams={eligibleTeams}
         pools={roundPools}
+        playersMap={playersMap}
       />
     </div>
   );

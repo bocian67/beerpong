@@ -12,7 +12,7 @@ if (!fs.existsSync(dataDir)) {
   fs.mkdirSync(dataDir, { recursive: true });
 }
 
-const sqlite = new Database(dbPath);
+const sqlite = new Database(dbPath, {fileMustExist: true});
 
 // Enable WAL mode for better performance
 sqlite.pragma("journal_mode = WAL");

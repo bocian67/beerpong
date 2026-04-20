@@ -10,18 +10,20 @@ import { Button } from "@/components/ui/Button";
 import { Confirm } from "@/components/ui/Confirm";
 import { ScoreForm } from "./ScoreForm";
 import { cn } from "@/lib/utils";
-import type { MatchWithTeams } from "@/lib/types";
+import type { MatchWithTeams, Player } from "@/lib/types";
 
 function TeamSlot({
   matchId,
   slot,
   team,
+  players,
   isCompleted,
   winnerId,
 }: {
   matchId: number;
   slot: 1 | 2;
   team: { id: number; name: string } | null;
+  players: Player[];
   isCompleted: boolean;
   winnerId: number | null | undefined;
 }) {
@@ -55,8 +57,8 @@ function TeamSlot({
       {...(team ? { ...attributes, ...listeners } : {})}
       style={team ? style : undefined}
       className={cn(
-        "flex-1 flex items-center justify-center px-3 py-2.5 rounded-lg border-2 transition-all min-h-[44px]",
-        "text-sm font-semibold truncate text-center",
+        "flex-1 flex flex-col items-center justify-center px-3 py-2.5 rounded-lg border-2 transition-all min-h-[44px]",
+        "text-center",
         !team && !isCompleted
           ? "border-dashed border-zinc-700 text-zinc-600 cursor-default"
           : "",
@@ -72,10 +74,20 @@ function TeamSlot({
       )}
     >
       {team ? (
-        <span className="truncate">
-          {isWinner && <span className="mr-1">🏆</span>}
-          {team.name}
-        </span>
+        <>
+          <span className="text-sm font-semibold truncate w-full text-center">
+            {isWinner && <span className="mr-1">🏆</span>}
+            {team.name}
+          </span>
+          {players.length > 0 && (
+            <span className={cn(
+              "text-xs font-normal mt-0.5 truncate w-full text-center",
+              isWinner ? "text-green-600" : isLoser ? "text-zinc-600" : "text-zinc-500"
+            )}>
+              {players.map((p) => p.name).join(" & ")}
+            </span>
+          )}
+        </>
       ) : (
         <span className="text-xs">{isCompleted ? "—" : "Drop team here"}</span>
       )}
@@ -87,9 +99,10 @@ interface MatchCardProps {
   match: MatchWithTeams;
   tournamentId: number;
   roundId: number;
+  playersMap: Map<number, Player[]>;
 }
 
-export function MatchCard({ match, tournamentId, roundId }: MatchCardProps) {
+export function MatchCard({ match, tournamentId, roundId, playersMap }: MatchCardProps) {
   const [showScore, setShowScore] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -167,6 +180,7 @@ export function MatchCard({ match, tournamentId, roundId }: MatchCardProps) {
             matchId={match.id}
             slot={1}
             team={match.team1}
+            players={match.team1 ? (playersMap.get(match.team1.id) ?? []) : []}
             isCompleted={isCompleted}
             winnerId={match.winnerId}
           />
@@ -175,6 +189,7 @@ export function MatchCard({ match, tournamentId, roundId }: MatchCardProps) {
             matchId={match.id}
             slot={2}
             team={match.team2}
+            players={match.team2 ? (playersMap.get(match.team2.id) ?? []) : []}
             isCompleted={isCompleted}
             winnerId={match.winnerId}
           />

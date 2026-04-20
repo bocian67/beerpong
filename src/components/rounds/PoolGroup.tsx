@@ -2,7 +2,7 @@
 
 import { MatchCard } from "./MatchCard";
 import { Standings } from "./Standings";
-import type { Pool, MatchWithTeams, Team } from "@/lib/types";
+import type { Pool, MatchWithTeams, Team, Player } from "@/lib/types";
 
 interface PoolGroupProps {
   pool: Pool;
@@ -10,9 +10,10 @@ interface PoolGroupProps {
   allTeams: Team[];
   tournamentId: number;
   roundId: number;
+  playersMap: Map<number, Player[]>;
 }
 
-export function PoolGroup({ pool, matches, allTeams, tournamentId, roundId }: PoolGroupProps) {
+export function PoolGroup({ pool, matches, allTeams, tournamentId, roundId, playersMap }: PoolGroupProps) {
   // Derive team list from match participants
   const teamIds = new Set<number>();
   for (const m of matches) {
@@ -39,6 +40,7 @@ export function PoolGroup({ pool, matches, allTeams, tournamentId, roundId }: Po
               match={match}
               tournamentId={tournamentId}
               roundId={roundId}
+              playersMap={playersMap}
             />
           ))}
         </div>
