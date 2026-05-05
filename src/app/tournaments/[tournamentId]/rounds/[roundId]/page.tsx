@@ -78,6 +78,7 @@ export default async function RoundPage({
         eligibleTeams={eligibleTeams}
         pools={roundPools}
         playersMap={playersMap}
+        readOnly
       />
     </div>
   );

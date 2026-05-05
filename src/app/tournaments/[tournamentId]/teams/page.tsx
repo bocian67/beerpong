@@ -28,7 +28,7 @@ export default async function TeamsPage({
         <h2 className="text-xl font-bold text-zinc-100">Teams</h2>
         <span className="text-sm text-zinc-500">{teamsWithPlayers.length} teams</span>
       </div>
-      <TeamManager teams={teamsWithPlayers} tournamentId={id} />
+      <TeamManager teams={teamsWithPlayers} tournamentId={id} readOnly />
     </div>
   );
 }

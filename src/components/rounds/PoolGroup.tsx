@@ -11,9 +11,10 @@ interface PoolGroupProps {
   tournamentId: number;
   roundId: number;
   playersMap: Map<number, Player[]>;
+  readOnly?: boolean;
 }
 
-export function PoolGroup({ pool, matches, allTeams, tournamentId, roundId, playersMap }: PoolGroupProps) {
+export function PoolGroup({ pool, matches, allTeams, tournamentId, roundId, playersMap, readOnly = false }: PoolGroupProps) {
   // Derive team list from match participants
   const teamIds = new Set<number>();
   for (const m of matches) {
@@ -41,6 +42,7 @@ export function PoolGroup({ pool, matches, allTeams, tournamentId, roundId, play
               tournamentId={tournamentId}
               roundId={roundId}
               playersMap={playersMap}
+              readOnly={readOnly}
             />
           ))}
         </div>

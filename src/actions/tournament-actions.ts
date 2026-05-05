@@ -5,8 +5,10 @@ import { tournaments } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/auth-guard";
 
 export async function createTournament(formData: FormData) {
+  await requireAdmin();
   const name = formData.get("name") as string;
   if (!name?.trim()) throw new Error("Tournament name is required");
 
@@ -16,13 +18,14 @@ export async function createTournament(formData: FormData) {
     .returning();
 
   revalidatePath("/");
-  redirect(`/tournaments/${tournament.id}/teams`);
+  redirect(`/admin/tournaments/${tournament.id}/teams`);
 }
 
 export async function updateTournamentStatus(
   tournamentId: number,
   status: "setup" | "ongoing" | "completed"
 ) {
+  await requireAdmin();
   await db
     .update(tournaments)
     .set({ status })
@@ -32,7 +35,8 @@ export async function updateTournamentStatus(
 }
 
 export async function deleteTournament(tournamentId: number) {
+  await requireAdmin();
   await db.delete(tournaments).where(eq(tournaments.id, tournamentId));
   revalidatePath("/");
-  redirect("/");
+  redirect("/admin");
 }

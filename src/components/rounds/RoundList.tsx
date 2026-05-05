@@ -5,9 +5,11 @@ import type { RoundWithMatches } from "@/lib/types";
 interface RoundListProps {
   rounds: RoundWithMatches[];
   tournamentId: number;
+  adminBase?: string;
 }
 
-export function RoundList({ rounds, tournamentId }: RoundListProps) {
+export function RoundList({ rounds, tournamentId, adminBase }: RoundListProps) {
+  const base = adminBase ?? "";
   if (rounds.length === 0) {
     return (
       <div className="text-center py-10 text-zinc-600">
@@ -28,7 +30,7 @@ export function RoundList({ rounds, tournamentId }: RoundListProps) {
         return (
           <Link
             key={round.id}
-            href={`/tournaments/${tournamentId}/rounds/${round.id}`}
+            href={`${base}/tournaments/${tournamentId}/rounds/${round.id}`}
             className="block group"
           >
             <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-5 py-4 hover:border-amber-500/50 hover:bg-zinc-800/50 transition-all">

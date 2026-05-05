@@ -4,9 +4,10 @@ import { db } from "@/db";
 import { matches } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth-guard";
 
 export async function createMatch(roundId: number, tournamentId: number) {
-  // Get current max orderIndex for this round
+  await requireAdmin();
   const existing = await db
     .select()
     .from(matches)
@@ -27,12 +28,15 @@ export async function createMatch(roundId: number, tournamentId: number) {
     .returning();
 
   revalidatePath(`/tournaments/${tournamentId}/rounds/${roundId}`);
+  revalidatePath(`/admin/tournaments/${tournamentId}/rounds/${roundId}`);
   return match;
 }
 
 export async function deleteMatch(matchId: number, tournamentId: number, roundId: number) {
+  await requireAdmin();
   await db.delete(matches).where(eq(matches.id, matchId));
   revalidatePath(`/tournaments/${tournamentId}/rounds/${roundId}`);
+  revalidatePath(`/admin/tournaments/${tournamentId}/rounds/${roundId}`);
 }
 
 export async function assignTeam(
@@ -42,9 +46,11 @@ export async function assignTeam(
   tournamentId: number,
   roundId: number
 ) {
+  await requireAdmin();
   const update = slot === 1 ? { team1Id: teamId } : { team2Id: teamId };
   await db.update(matches).set(update).where(eq(matches.id, matchId));
   revalidatePath(`/tournaments/${tournamentId}/rounds/${roundId}`);
+  revalidatePath(`/admin/tournaments/${tournamentId}/rounds/${roundId}`);
 }
 
 export async function removeTeamFromSlot(
@@ -53,9 +59,11 @@ export async function removeTeamFromSlot(
   tournamentId: number,
   roundId: number
 ) {
+  await requireAdmin();
   const update = slot === 1 ? { team1Id: null } : { team2Id: null };
   await db.update(matches).set(update).where(eq(matches.id, matchId));
   revalidatePath(`/tournaments/${tournamentId}/rounds/${roundId}`);
+  revalidatePath(`/admin/tournaments/${tournamentId}/rounds/${roundId}`);
 }
 
 export async function swapTeams(
@@ -68,15 +76,15 @@ export async function swapTeams(
   tournamentId: number,
   roundId: number
 ) {
-  // Remove source team from source slot
+  await requireAdmin();
   const sourceUpdate = sourceSlot === 1 ? { team1Id: targetTeamId } : { team2Id: targetTeamId };
   await db.update(matches).set(sourceUpdate).where(eq(matches.id, sourceMatchId));
 
-  // Assign source team to target slot
   const targetUpdate = targetSlot === 1 ? { team1Id: sourceTeamId } : { team2Id: sourceTeamId };
   await db.update(matches).set(targetUpdate).where(eq(matches.id, targetMatchId));
 
   revalidatePath(`/tournaments/${tournamentId}/rounds/${roundId}`);
+  revalidatePath(`/admin/tournaments/${tournamentId}/rounds/${roundId}`);
 }
 
 export async function submitScore(
@@ -86,6 +94,7 @@ export async function submitScore(
   tournamentId: number,
   roundId: number
 ) {
+  await requireAdmin();
   const [match] = await db.select().from(matches).where(eq(matches.id, matchId));
   if (!match) throw new Error("Match not found");
 
@@ -95,7 +104,6 @@ export async function submitScore(
   } else if (team2Score > team1Score && match.team2Id) {
     winnerId = match.team2Id;
   }
-  // Tie: no winner assigned
 
   await db
     .update(matches)
@@ -108,9 +116,11 @@ export async function submitScore(
     .where(eq(matches.id, matchId));
 
   revalidatePath(`/tournaments/${tournamentId}/rounds/${roundId}`);
+  revalidatePath(`/admin/tournaments/${tournamentId}/rounds/${roundId}`);
 }
 
 export async function resetMatch(matchId: number, tournamentId: number, roundId: number) {
+  await requireAdmin();
   await db
     .update(matches)
     .set({
@@ -122,4 +132,5 @@ export async function resetMatch(matchId: number, tournamentId: number, roundId:
     .where(eq(matches.id, matchId));
 
   revalidatePath(`/tournaments/${tournamentId}/rounds/${roundId}`);
+  revalidatePath(`/admin/tournaments/${tournamentId}/rounds/${roundId}`);
 }

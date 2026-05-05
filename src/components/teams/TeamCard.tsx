@@ -11,9 +11,10 @@ import type { TeamWithPlayers } from "@/lib/types";
 interface TeamCardProps {
   team: TeamWithPlayers;
   tournamentId: number;
+  readOnly?: boolean;
 }
 
-export function TeamCard({ team, tournamentId }: TeamCardProps) {
+export function TeamCard({ team, tournamentId, readOnly = false }: TeamCardProps) {
   const [showPlayers, setShowPlayers] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -44,14 +45,16 @@ export function TeamCard({ team, tournamentId }: TeamCardProps) {
               >
                 {showPlayers ? "Hide" : "Players"}
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowConfirm(true)}
-                className="text-red-400 hover:text-red-300 hover:bg-red-900/20"
-              >
-                Delete
-              </Button>
+              {!readOnly && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowConfirm(true)}
+                  className="text-red-400 hover:text-red-300 hover:bg-red-900/20"
+                >
+                  Delete
+                </Button>
+              )}
             </div>
           </div>
           {showPlayers && (
@@ -59,6 +62,7 @@ export function TeamCard({ team, tournamentId }: TeamCardProps) {
               players={team.players}
               teamId={team.id}
               tournamentId={tournamentId}
+              readOnly={readOnly}
             />
           )}
         </CardContent>

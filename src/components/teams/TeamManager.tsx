@@ -10,9 +10,10 @@ import type { TeamWithPlayers } from "@/lib/types";
 interface TeamManagerProps {
   teams: TeamWithPlayers[];
   tournamentId: number;
+  readOnly?: boolean;
 }
 
-export function TeamManager({ teams, tournamentId }: TeamManagerProps) {
+export function TeamManager({ teams, tournamentId, readOnly = false }: TeamManagerProps) {
   const [name, setName] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -26,25 +27,27 @@ export function TeamManager({ teams, tournamentId }: TeamManagerProps) {
 
   return (
     <div>
-      {/* Add team */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 mb-6">
-        <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider mb-3">
-          Add Team
-        </h2>
-        <div className="flex gap-2">
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleAdd()}
-            placeholder="Team name"
-            className="flex-1 px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
-          />
-          <Button onClick={handleAdd} disabled={isPending || !name.trim()}>
-            {isPending ? "Adding..." : "Add Team"}
-          </Button>
+      {/* Add team — admin only */}
+      {!readOnly && (
+        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 mb-6">
+          <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider mb-3">
+            Add Team
+          </h2>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+              placeholder="Team name"
+              className="flex-1 px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+            <Button onClick={handleAdd} disabled={isPending || !name.trim()}>
+              {isPending ? "Adding..." : "Add Team"}
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Team list */}
       <div className="flex items-center justify-between mb-3">
@@ -61,7 +64,7 @@ export function TeamManager({ teams, tournamentId }: TeamManagerProps) {
       ) : (
         <div className="grid gap-3">
           {teams.map((team) => (
-            <TeamCard key={team.id} team={team} tournamentId={tournamentId} />
+            <TeamCard key={team.id} team={team} tournamentId={tournamentId} readOnly={readOnly} />
           ))}
         </div>
       )}

@@ -10,9 +10,10 @@ interface PlayerListProps {
   players: Player[];
   teamId: number;
   tournamentId: number;
+  readOnly?: boolean;
 }
 
-export function PlayerList({ players, teamId, tournamentId }: PlayerListProps) {
+export function PlayerList({ players, teamId, tournamentId, readOnly = false }: PlayerListProps) {
   const [name, setName] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -33,31 +34,35 @@ export function PlayerList({ players, teamId, tournamentId }: PlayerListProps) {
           players.map((p) => (
             <div key={p.id} className="flex items-center justify-between py-1">
               <span className="text-sm text-zinc-300">{p.name}</span>
-              <button
-                onClick={() =>
-                  startTransition(() => removePlayer(p.id, tournamentId))
-                }
-                className="text-zinc-600 hover:text-red-400 transition-colors text-xs p-1 rounded"
-              >
-                ✕
-              </button>
+              {!readOnly && (
+                <button
+                  onClick={() =>
+                    startTransition(() => removePlayer(p.id, tournamentId))
+                  }
+                  className="text-zinc-600 hover:text-red-400 transition-colors text-xs p-1 rounded"
+                >
+                  ✕
+                </button>
+              )}
             </div>
           ))
         )}
       </div>
-      <div className="flex gap-2">
-        <input
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleAdd()}
-          placeholder="Player name"
-          className="flex-1 px-2.5 py-1.5 bg-zinc-800 border border-zinc-700 rounded-lg text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-amber-500"
-        />
-        <Button size="sm" onClick={handleAdd} disabled={isPending || !name.trim()}>
-          Add
-        </Button>
-      </div>
+      {!readOnly && (
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+            placeholder="Player name"
+            className="flex-1 px-2.5 py-1.5 bg-zinc-800 border border-zinc-700 rounded-lg text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-amber-500"
+          />
+          <Button size="sm" onClick={handleAdd} disabled={isPending || !name.trim()}>
+            Add
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

@@ -15,7 +15,14 @@ const statusLabel: Record<Tournament["status"], string> = {
   completed: "Completed",
 };
 
-export function TournamentList({ tournaments }: { tournaments: Tournament[] }) {
+export function TournamentList({
+  tournaments,
+  adminBase,
+}: {
+  tournaments: Tournament[];
+  adminBase?: string;
+}) {
+  const base = adminBase ?? "";
   if (tournaments.length === 0) {
     return (
       <div className="text-center py-16">
@@ -31,7 +38,7 @@ export function TournamentList({ tournaments }: { tournaments: Tournament[] }) {
       {tournaments.map((t) => (
         <Link
           key={t.id}
-          href={`/tournaments/${t.id}/teams`}
+          href={`${base}/tournaments/${t.id}/teams`}
           className="block group"
         >
           <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-5 py-4 hover:border-amber-500/50 hover:bg-zinc-800/50 transition-all duration-150">

@@ -6,9 +6,10 @@ import { eq, and, max } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getEligibleTeams, pairTeams } from "@/lib/tournament";
+import { requireAdmin } from "@/lib/auth-guard";
 
 export async function createRound(tournamentId: number) {
-  // Get the current max round number for this tournament
+  await requireAdmin();
   const [result] = await db
     .select({ maxRound: max(rounds.roundNumber) })
     .from(rounds)
@@ -23,17 +24,20 @@ export async function createRound(tournamentId: number) {
     .returning();
 
   revalidatePath(`/tournaments/${tournamentId}/rounds`);
-  redirect(`/tournaments/${tournamentId}/rounds/${round.id}`);
+  revalidatePath(`/admin/tournaments/${tournamentId}/rounds`);
+  redirect(`/admin/tournaments/${tournamentId}/rounds/${round.id}`);
 }
 
 export async function deleteRound(roundId: number, tournamentId: number) {
+  await requireAdmin();
   await db.delete(rounds).where(eq(rounds.id, roundId));
   revalidatePath(`/tournaments/${tournamentId}/rounds`);
-  redirect(`/tournaments/${tournamentId}/rounds`);
+  revalidatePath(`/admin/tournaments/${tournamentId}/rounds`);
+  redirect(`/admin/tournaments/${tournamentId}/rounds`);
 }
 
 export async function createNextRound(tournamentId: number) {
-  // Create the new round
+  await requireAdmin();
   const [result] = await db
     .select({ maxRound: max(rounds.roundNumber) })
     .from(rounds)
@@ -46,7 +50,6 @@ export async function createNextRound(tournamentId: number) {
     .values({ tournamentId, roundNumber: nextRoundNumber, name: `Round ${nextRoundNumber}` })
     .returning();
 
-  // Auto-shuffle with eligible teams (winners from previous round)
   const eligibleTeams = await getEligibleTeams(tournamentId, round.id);
   const { pairs } = pairTeams(eligibleTeams);
 
@@ -62,7 +65,8 @@ export async function createNextRound(tournamentId: number) {
   }
 
   revalidatePath(`/tournaments/${tournamentId}/rounds`);
-  redirect(`/tournaments/${tournamentId}/rounds/${round.id}`);
+  revalidatePath(`/admin/tournaments/${tournamentId}/rounds`);
+  redirect(`/admin/tournaments/${tournamentId}/rounds/${round.id}`);
 }
 
 export async function createPoolRound(
@@ -71,18 +75,16 @@ export async function createPoolRound(
   poolSize: number,
   winnerCount: number
 ) {
-  // Delete pending (non-completed) matches for this round
+  await requireAdmin();
   await db
     .delete(matches)
     .where(and(eq(matches.roundId, roundId), eq(matches.status, "pending")));
 
-  // Also delete existing pools for this round (cascades to any remaining matches)
   await db.delete(pools).where(eq(pools.roundId, roundId));
 
   const eligibleTeams = await getEligibleTeams(tournamentId, roundId);
   const shuffled = [...eligibleTeams].sort(() => Math.random() - 0.5);
 
-  // Chunk into groups of poolSize
   const groups: (typeof shuffled)[] = [];
   for (let i = 0; i < shuffled.length; i += poolSize) {
     groups.push(shuffled.slice(i, i + poolSize));
@@ -98,7 +100,6 @@ export async function createPoolRound(
       .values({ roundId, tournamentId, name: poolName, winnerCount })
       .returning();
 
-    // All vs all within the pool
     for (let a = 0; a < group.length; a++) {
       for (let b = a + 1; b < group.length; b++) {
         await db.insert(matches).values({
@@ -114,10 +115,11 @@ export async function createPoolRound(
   }
 
   revalidatePath(`/tournaments/${tournamentId}/rounds/${roundId}`);
+  revalidatePath(`/admin/tournaments/${tournamentId}/rounds/${roundId}`);
 }
 
 export async function autoShuffleRound(roundId: number, tournamentId: number) {
-  // Clear existing non-completed matches for this round first
+  await requireAdmin();
   await db
     .delete(matches)
     .where(and(eq(matches.roundId, roundId), eq(matches.status, "pending")));
@@ -125,7 +127,6 @@ export async function autoShuffleRound(roundId: number, tournamentId: number) {
   const eligibleTeams = await getEligibleTeams(tournamentId, roundId);
   const { pairs, leftover } = pairTeams(eligibleTeams);
 
-  // Insert match pairs
   let orderIndex = 0;
   for (const [team1, team2] of pairs) {
     await db.insert(matches).values({
@@ -138,5 +139,6 @@ export async function autoShuffleRound(roundId: number, tournamentId: number) {
   }
 
   revalidatePath(`/tournaments/${tournamentId}/rounds/${roundId}`);
+  revalidatePath(`/admin/tournaments/${tournamentId}/rounds/${roundId}`);
   return { leftover };
 }

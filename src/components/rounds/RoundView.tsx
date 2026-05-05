@@ -18,6 +18,7 @@ interface RoundViewProps {
   eligibleTeams: Team[];
   pools: Pool[];
   playersMap: Map<number, Player[]>;
+  readOnly?: boolean;
 }
 
 export function RoundView({
@@ -27,6 +28,7 @@ export function RoundView({
   eligibleTeams,
   pools,
   playersMap,
+  readOnly = false,
 }: RoundViewProps) {
   const [isPending, startTransition] = useTransition();
   const [showPoolInput, setShowPoolInput] = useState(false);
@@ -116,86 +118,88 @@ export function RoundView({
       matches={round.matches}
       allTeams={allTeams}
     >
-      {/* Actions bar */}
-      <div className="flex flex-wrap items-center gap-2 mb-6">
-        <Button
-          onClick={handleShuffle}
-          disabled={isPending}
-          variant="primary"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          Auto-Shuffle
-        </Button>
-        <Button
-          onClick={handleAddMatch}
-          disabled={isPending}
-          variant="secondary"
-        >
-          + Add Match
-        </Button>
-
-        {/* Create Pools button */}
-        {!showPoolInput ? (
+      {/* Actions bar — admin only */}
+      {!readOnly && (
+        <div className="flex flex-wrap items-center gap-2 mb-6">
           <Button
-            onClick={() => setShowPoolInput(true)}
+            onClick={handleShuffle}
+            disabled={isPending}
+            variant="primary"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Auto-Shuffle
+          </Button>
+          <Button
+            onClick={handleAddMatch}
             disabled={isPending}
             variant="secondary"
           >
-            Create Pools
+            + Add Match
           </Button>
-        ) : (
-          <div className="flex items-center gap-2">
-            <label className="text-sm text-zinc-400">Player count:</label>
-            <input
-              type="number"
-              min="2"
-              max="16"
-              value={poolSize}
-              onChange={(e) => setPoolSize(e.target.value)}
-              className="w-16 px-2 py-1.5 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-center text-zinc-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
-            />
-            <label className="text-sm text-zinc-400">Winners:</label>
-            <input
-              type="number"
-              min="1"
-              max="16"
-              value={winnerCount}
-              onChange={(e) => setWinnerCount(e.target.value)}
-              className="w-16 px-2 py-1.5 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-center text-zinc-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
-            />
-            <Button
-              onClick={handleCreatePools}
-              disabled={isPending}
-              variant="primary"
-              size="sm"
-            >
-              Confirm
-            </Button>
-            <Button
-              onClick={() => setShowPoolInput(false)}
-              disabled={isPending}
-              variant="ghost"
-              size="sm"
-            >
-              Cancel
-            </Button>
-          </div>
-        )}
 
-        <div className="flex-1" />
-        <Button
-          onClick={handleDeleteRound}
-          disabled={isPending}
-          variant="ghost"
-          size="sm"
-          className="text-zinc-600 hover:text-red-400"
-        >
-          Delete Round
-        </Button>
-      </div>
+          {/* Create Pools button */}
+          {!showPoolInput ? (
+            <Button
+              onClick={() => setShowPoolInput(true)}
+              disabled={isPending}
+              variant="secondary"
+            >
+              Create Pools
+            </Button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <label className="text-sm text-zinc-400">Player count:</label>
+              <input
+                type="number"
+                min="2"
+                max="16"
+                value={poolSize}
+                onChange={(e) => setPoolSize(e.target.value)}
+                className="w-16 px-2 py-1.5 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-center text-zinc-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+              <label className="text-sm text-zinc-400">Winners:</label>
+              <input
+                type="number"
+                min="1"
+                max="16"
+                value={winnerCount}
+                onChange={(e) => setWinnerCount(e.target.value)}
+                className="w-16 px-2 py-1.5 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-center text-zinc-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+              <Button
+                onClick={handleCreatePools}
+                disabled={isPending}
+                variant="primary"
+                size="sm"
+              >
+                Confirm
+              </Button>
+              <Button
+                onClick={() => setShowPoolInput(false)}
+                disabled={isPending}
+                variant="ghost"
+                size="sm"
+              >
+                Cancel
+              </Button>
+            </div>
+          )}
+
+          <div className="flex-1" />
+          <Button
+            onClick={handleDeleteRound}
+            disabled={isPending}
+            variant="ghost"
+            size="sm"
+            className="text-zinc-600 hover:text-red-400"
+          >
+            Delete Round
+          </Button>
+        </div>
+      )}
 
       {/* Pool groups */}
       {hasPoolMatches && (
@@ -209,6 +213,7 @@ export function RoundView({
               tournamentId={tournamentId}
               roundId={round.id}
               playersMap={playersMap}
+              readOnly={readOnly}
             />
           ))}
         </div>
@@ -232,6 +237,7 @@ export function RoundView({
                     tournamentId={tournamentId}
                     roundId={round.id}
                     playersMap={playersMap}
+                    readOnly={readOnly}
                   />
                 ))}
               </div>
@@ -267,9 +273,11 @@ export function RoundView({
               {round.matches.filter((m) => m.winnerId).length !== 1 ? "s" : ""} advance to the next round
             </p>
           </div>
-          <Button onClick={handleNextRound} disabled={isPending}>
-            Start Next Round →
-          </Button>
+          {!readOnly && (
+            <Button onClick={handleNextRound} disabled={isPending}>
+              Start Next Round →
+            </Button>
+          )}
         </div>
       )}
     </DndProvider>

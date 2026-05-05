@@ -4,7 +4,6 @@ import { db } from "@/db";
 import { rounds, matches, teams } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { RoundList } from "@/components/rounds/RoundList";
-import { CreateRoundButton } from "@/components/rounds/CreateRoundButton";
 import type { RoundWithMatches, MatchWithTeams } from "@/lib/types";
 
 export default async function RoundsPage({
@@ -45,7 +44,6 @@ export default async function RoundsPage({
     <div>
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-bold text-zinc-100">Rounds</h2>
-        <CreateRoundButton tournamentId={id} />
       </div>
       <RoundList rounds={roundsWithMatches} tournamentId={id} />
     </div>

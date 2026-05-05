@@ -19,6 +19,7 @@ function TeamSlot({
   players,
   isCompleted,
   winnerId,
+  readOnly,
 }: {
   matchId: number;
   slot: 1 | 2;
@@ -26,18 +27,19 @@ function TeamSlot({
   players: Player[];
   isCompleted: boolean;
   winnerId: number | null | undefined;
+  readOnly: boolean;
 }) {
   const droppableId = `match-${matchId}-slot-${slot}`;
   const { isOver, setNodeRef: setDropRef } = useDroppable({
     id: droppableId,
     data: { type: "match-slot", matchId, slot },
-    disabled: isCompleted,
+    disabled: isCompleted || readOnly,
   });
 
   const { attributes, listeners, setNodeRef: setDragRef, transform, isDragging } = useDraggable({
     id: team ? `team-in-match-${matchId}-slot-${slot}` : `empty-${droppableId}`,
     data: team ? { teamId: team.id, source: "match", matchId, slot } : undefined,
-    disabled: !team || isCompleted,
+    disabled: !team || isCompleted || readOnly,
   });
 
   const isWinner = team && winnerId === team.id;
@@ -100,9 +102,10 @@ interface MatchCardProps {
   tournamentId: number;
   roundId: number;
   playersMap: Map<number, Player[]>;
+  readOnly?: boolean;
 }
 
-export function MatchCard({ match, tournamentId, roundId, playersMap }: MatchCardProps) {
+export function MatchCard({ match, tournamentId, roundId, playersMap, readOnly = false }: MatchCardProps) {
   const [showScore, setShowScore] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -143,7 +146,7 @@ export function MatchCard({ match, tournamentId, roundId, playersMap }: MatchCar
                 {match.team1Score} — {match.team2Score}
               </span>
             )}
-            {!isCompleted && (
+            {!readOnly && !isCompleted && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -153,7 +156,7 @@ export function MatchCard({ match, tournamentId, roundId, playersMap }: MatchCar
                 Score
               </Button>
             )}
-            {isCompleted && (
+            {!readOnly && isCompleted && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -163,14 +166,16 @@ export function MatchCard({ match, tournamentId, roundId, playersMap }: MatchCar
                 Edit
               </Button>
             )}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowConfirm(true)}
-              className="text-zinc-600 hover:text-red-400"
-            >
-              ✕
-            </Button>
+            {!readOnly && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowConfirm(true)}
+                className="text-zinc-600 hover:text-red-400"
+              >
+                ✕
+              </Button>
+            )}
           </div>
         </div>
 
@@ -183,6 +188,7 @@ export function MatchCard({ match, tournamentId, roundId, playersMap }: MatchCar
             players={match.team1 ? (playersMap.get(match.team1.id) ?? []) : []}
             isCompleted={isCompleted}
             winnerId={match.winnerId}
+            readOnly={readOnly}
           />
           <span className="text-zinc-600 font-bold text-sm flex-shrink-0">vs</span>
           <TeamSlot
@@ -192,6 +198,7 @@ export function MatchCard({ match, tournamentId, roundId, playersMap }: MatchCar
             players={match.team2 ? (playersMap.get(match.team2.id) ?? []) : []}
             isCompleted={isCompleted}
             winnerId={match.winnerId}
+            readOnly={readOnly}
           />
         </div>
 
