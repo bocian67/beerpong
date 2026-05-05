@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { decode } from "next-auth/jwt";
+import { signOut } from "next-auth/react";
 
 export async function proxy(req: NextRequest) {
   if (!req.nextUrl.pathname.startsWith("/admin")) return NextResponse.next();
@@ -25,7 +26,8 @@ export async function proxy(req: NextRequest) {
     const roles = (token?.roles as string[]) ?? [];
     if (!roles.includes("beerpong-admin")) {
       //return NextResponse.redirect(new URL("/403", req.url));
-      throw new Error("403 Forbidden");
+      // throw new Error("403 Forbidden");
+      signOut({ callbackUrl: "/" });
     }
 
     return NextResponse.next();
