@@ -14,7 +14,7 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     jwt({ token, profile }) {
       if (profile) {
-        token.roles = (profile as any).realm_access?.roles ?? [];
+        token.roles = (profile as any).roles ?? [];
       }
       return token;
     },
