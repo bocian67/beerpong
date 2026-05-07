@@ -60,6 +60,7 @@ export default async function RoundPage({
       };
 
   const eligibleTeams = await getEligibleTeams(tId, rId);
+  const isLastRound = eligibleTeams.length <= 1;
 
   const roundPools = await db.select().from(pools).where(eq(pools.roundId, rId));
 
@@ -80,6 +81,7 @@ export default async function RoundPage({
         eligibleTeams={eligibleTeams}
         pools={roundPools}
         playersMap={playersMap}
+        isLastRound={isLastRound}
         readOnly
         />
       </div>

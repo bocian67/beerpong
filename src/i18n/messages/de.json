@@ -6,7 +6,8 @@
   },
   "AdminPage": {
     "adminMode": "Admin-Modus",
-    "newTournament": "+ Neues Turnier"
+    "newTournament": "+ Neues Turnier",
+    "subtitle": "Admin-Manager"
   },
   "TournamentList": {
     "noTournaments": "Noch keine Turniere",
@@ -65,14 +66,16 @@
     "allTeamsAssigned": "Alle Teams zugewiesen",
     "dropToUnassign": "Zum Entfernen hier ablegen",
     "roundComplete": "Runde abgeschlossen!",
+    "champion": "Der Turnier-Sieger wurde gekürt!",
     "matches": "{count, number} Spiel{count, select, one {} two {e} other {e}}",
-    "winnersAdvance": "{count, number} Gewinner{count, select, one {} two {} other {}} zieht in die nächste Runde ein",
+    "winnersAdvanceCount": "{count, number} Gewinner ziehen in die nächste Runde ein",
     "noMatchesYet": "Noch keine Matches",
     "createMatchesDesc": "Erstelle ein neues Match Team gegen Team",
     "autoShuffle": "Automatisch erstellen",
     "addMatch": "Match erstellen",
     "createPools": "Gruppen erstellen",
     "startNextRound": "Nächste Runde starten",
+    "viewLeaderboard": "Bestenliste anzeigen",
     "deleteRound": "Runde löschen",
     "playerCount": "Spieleranzahl",
     "winnerCount": "Gewinner",
@@ -87,7 +90,8 @@
     "deleteMatch": "Match löschen",
     "confirmDelete": "Möchtest du dieses Match wirklich löschen?",
     "pending": "läuft",
-    "done": "Entschieden"
+    "done": "Entschieden",
+    "delete": "Löschen"
   },
   "ScoreForm": {
     "vs": "vs",
