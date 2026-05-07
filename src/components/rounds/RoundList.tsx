@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/Badge";
 import type { RoundWithMatches } from "@/lib/types";
 
@@ -9,12 +10,14 @@ interface RoundListProps {
 }
 
 export function RoundList({ rounds, tournamentId, adminBase }: RoundListProps) {
+  const t = useTranslations("RoundList");
   const base = adminBase ?? "";
+
   if (rounds.length === 0) {
     return (
       <div className="text-center py-10 text-zinc-600">
-        <p className="text-lg mb-1">No rounds yet</p>
-        <p className="text-sm">Create your first round to get started</p>
+        <p className="text-lg mb-1">{t("noRounds")}</p>
+        <p className="text-sm">{t("createFirstRound")}</p>
       </div>
     );
   }
@@ -23,7 +26,9 @@ export function RoundList({ rounds, tournamentId, adminBase }: RoundListProps) {
     <div className="grid gap-3">
       {rounds.map((round) => {
         const total = round.matches.length;
-        const completed = round.matches.filter((m) => m.status === "completed").length;
+        const completed = round.matches.filter(
+          (m) => m.status === "completed",
+        ).length;
         const allDone = total > 0 && completed === total;
         const hasMatches = total > 0;
 
@@ -42,16 +47,16 @@ export function RoundList({ rounds, tournamentId, adminBase }: RoundListProps) {
                   <p className="text-zinc-500 text-xs mt-0.5">
                     {hasMatches
                       ? `${completed} / ${total} matches completed`
-                      : "No matches yet"}
+                      : t("noMatchesYet")}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
                   {allDone ? (
-                    <Badge variant="success">Complete</Badge>
+                    <Badge variant="success">{t("complete")}</Badge>
                   ) : hasMatches ? (
-                    <Badge variant="warning">In Progress</Badge>
+                    <Badge variant="warning">{t("inProgress")}</Badge>
                   ) : (
-                    <Badge variant="muted">Empty</Badge>
+                    <Badge variant="muted">{t("noRounds")}</Badge>
                   )}
                   <svg
                     className="w-4 h-4 text-zinc-600 group-hover:text-amber-400 transition-colors"
@@ -59,20 +64,22 @@ export function RoundList({ rounds, tournamentId, adminBase }: RoundListProps) {
                     viewBox="0 0 24 24"
                     stroke="currentColor"
                   >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 5l7 7-7 7"
+                    />
                   </svg>
                 </div>
               </div>
 
-              {/* Mini progress bar */}
-              {hasMatches && (
-                <div className="mt-3 h-1 bg-zinc-800 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-amber-500 rounded-full transition-all"
-                    style={{ width: `${(completed / total) * 100}%` }}
-                  />
-                </div>
-              )}
+              <div className="mt-3 h-1 bg-zinc-800 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-amber-500 rounded-full transition-all"
+                  style={{ width: `${(completed / total) * 100}%` }}
+                />
+              </div>
             </div>
           </Link>
         );

@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { getTranslations } from 'next-intl/server';
 import { db } from "@/db";
 import { rounds, matches, teams, players, pools } from "@/db/schema";
 import { eq, inArray } from "drizzle-orm";
@@ -13,6 +14,7 @@ export default async function RoundPage({
 }: {
   params: Promise<{ tournamentId: string; roundId: string }>;
 }) {
+  const t = await getTranslations('RoundView');
   const { tournamentId, roundId } = await params;
   const tId = parseInt(tournamentId, 10);
   const rId = parseInt(roundId, 10);
@@ -22,40 +24,40 @@ export default async function RoundPage({
 
   const allTeams = await db
     .select()
-    .from(teams)
-    .where(eq(teams.tournamentId, tId));
+     .from(teams)
+     .where(eq(teams.tournamentId, tId));
 
   const teamIds = allTeams.map((t) => t.id);
   const allPlayers: Player[] = teamIds.length > 0
     ? await db.select().from(players).where(inArray(players.teamId, teamIds))
-    : [];
+     : [];
 
   const playersMap = new Map<number, Player[]>();
   for (const p of allPlayers) {
     const arr = playersMap.get(p.teamId) ?? [];
     arr.push(p);
     playersMap.set(p.teamId, arr);
-  }
+   }
 
   const teamMap = new Map(allTeams.map((t) => [t.id, t]));
 
   const roundMatches = await db
     .select()
-    .from(matches)
-    .where(eq(matches.roundId, rId))
-    .orderBy(matches.orderIndex);
+     .from(matches)
+     .where(eq(matches.roundId, rId))
+     .orderBy(matches.orderIndex);
 
   const matchesWithTeams: MatchWithTeams[] = roundMatches.map((m) => ({
-    ...m,
-    team1: m.team1Id ? (teamMap.get(m.team1Id) ?? null) : null,
-    team2: m.team2Id ? (teamMap.get(m.team2Id) ?? null) : null,
-    winner: m.winnerId ? (teamMap.get(m.winnerId) ?? null) : null,
-  }));
+      ...m,
+     team1: m.team1Id ? (teamMap.get(m.team1Id) ?? null) : null,
+     team2: m.team2Id ? (teamMap.get(m.team2Id) ?? null) : null,
+     winner: m.winnerId ? (teamMap.get(m.winnerId) ?? null) : null,
+     }));
 
   const roundWithMatches: RoundWithMatches = {
-    ...round,
-    matches: matchesWithTeams,
-  };
+      ...round,
+      matches: matchesWithTeams,
+      };
 
   const eligibleTeams = await getEligibleTeams(tId, rId);
 
@@ -66,12 +68,12 @@ export default async function RoundPage({
       <div className="mb-6">
         <h2 className="text-xl font-bold text-zinc-100">{round.name}</h2>
         <p className="text-zinc-500 text-sm mt-1">
-          {roundMatches.length} match{roundMatches.length !== 1 ? "es" : ""}
-          {" · "}
-          {roundMatches.filter((m) => m.status === "completed").length} completed
-        </p>
-      </div>
-      <RoundView
+           {roundMatches.length} match{roundMatches.length !== 1 ? "es" : ""}
+           {" · "}
+           {roundMatches.filter((m) => m.status === "completed").length} completed
+          </p>
+        </div>
+       <RoundView
         round={roundWithMatches}
         tournamentId={tId}
         allTeams={allTeams}
@@ -79,7 +81,7 @@ export default async function RoundPage({
         pools={roundPools}
         playersMap={playersMap}
         readOnly
-      />
-    </div>
-  );
+        />
+      </div>
+    );
 }

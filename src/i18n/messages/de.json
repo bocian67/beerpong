@@ -1,0 +1,146 @@
+{
+  "HomePage": {
+    "title": "Beerpong",
+    "subtitle": "Turnier-Manager",
+    "adminLink": "Admin →"
+  },
+  "AdminPage": {
+    "adminMode": "Admin-Modus",
+    "newTournament": "+ Neues Turnier"
+  },
+  "TournamentList": {
+    "noTournaments": "Noch keine Turniere",
+    "created": "Erstellt",
+    "setup": "Setup",
+    "ongoing": "Läuft",
+    "completed": "Abgeschlossen"
+  },
+  "CreateTournamentForm": {
+    "newTournament": "Neues Turnier",
+    "nameLabel": "Turniername",
+    "namePlaceholder": "Turniernamen eingeben",
+    "submit": "Turnier erstellen",
+    "saving": "Erstelle..."
+  },
+  "NavLinkClient": {
+    "teams": "Teams",
+    "rounds": "Runden",
+    "leaderboard": "Bestenliste"
+  },
+  "TeamManager": {
+    "teams": "Teams",
+    "teamName": "Teamname",
+    "teamNamePlaceholder": "Teamnamen eingeben",
+    "addTeam": "+ Team hinzufügen",
+    "addPlayer": "+ Spieler hinzufügen",
+    "addPlayerPlaceholder": "Spielernamen eingeben"
+  },
+  "TeamCard": {
+    "deleteTeam": "Team löschen",
+    "confirmDelete": "Möchtest du dieses Team wirklich löschen? Alle Spieler und Matches gehen verloren.",
+    "players": "Spieler",
+    "hidePlayers": "Spieler verstecken"
+  },
+  "PlayerList": {
+    "playerName": "Spielernamen",
+    "playerNamePlaceholder": "Spielernamen eingeben",
+    "addPlayer": "+ Spieler hinzufügen",
+    "deletePlayer": "Spieler löschen",
+    "confirmDelete": "Möchtest du diesen Spieler wirklich löschen?",
+    "noPlayers": "Noch keine Spieler"
+  },
+  "RoundList": {
+    "rounds": "Runden",
+    "noRounds": "Noch keine Runden",
+    "noMatchesYet": "Noch keine Matches",
+    "newRound": "+ Neue Runde",
+    "startNextRoundDesc": "Erstellt eine neue Runde mit Teams aus der abgeschlossenen vorherigen Runde",
+    "complete": "Runde abgeschlossen!",
+    "inProgress": "Runde läuft",
+    "createFirstRound": "Erstelle die erste Runde!"
+  },
+  "RoundView": {
+    "standings": "Rundenstand",
+    "unassignedTeams": "Nicht zugewiesene Teams",
+    "allTeamsAssigned": "Alle Teams zugewiesen",
+    "dropToUnassign": "Zum Entfernen hier ablegen",
+    "roundComplete": "Runde abgeschlossen!",
+    "matches": "{count, number} Spiel{count, select, one {} two {e} other {e}}",
+    "winnersAdvance": "{count, number} Gewinner{count, select, one {} two {} other {}} zieht in die nächste Runde ein",
+    "noMatchesYet": "Noch keine Matches",
+    "createMatchesDesc": "Erstelle ein neues Match Team gegen Team",
+    "autoShuffle": "Automatisch erstellen",
+    "addMatch": "Match erstellen",
+    "createPools": "Gruppen erstellen",
+    "startNextRound": "Nächste Runde starten",
+    "deleteRound": "Runde löschen",
+    "playerCount": "Spieleranzahl",
+    "winnerCount": "Gewinner",
+    "creating": "Erstelle...",
+    "confirm": "Bestätigen",
+    "cancel": "Abbrechen"
+  },
+  "MatchCard": {
+    "vs": "gegen",
+    "score": "Ergebnis",
+    "edit": "Bearbeiten",
+    "deleteMatch": "Match löschen",
+    "confirmDelete": "Möchtest du dieses Match wirklich löschen?",
+    "pending": "läuft",
+    "done": "Entschieden"
+  },
+  "ScoreForm": {
+    "vs": "vs",
+    "submitScore": "Ergebnis einreichen",
+    "saving": "Speichere...",
+    "reset": "Zurücksetzen",
+    "resetConfirm": "Match-Ergebnis zurücksetzen?",
+    "cupsRemaining": "Übrige Becher: Verlierer (0), Gewinner (X)",
+    "cancel": "Abbrechen"
+  },
+  "Standings": {
+    "overallStandings": "Gesamtstand",
+    "team": "Team",
+    "played": "Gespielt",
+    "wins": "Siege",
+    "cups": "Cups",
+    "startRound": "Starte eine Runde, um den Stand hier zu sehen",
+    "rank": "Platzierung"
+  },
+  "PoolGroup": {
+    "standings": "Tabelle",
+    "pool": "Gruppe"
+  },
+  "CreateRoundButton": {
+    "newRound": "+ Neue Runde",
+    "createPools": "Gruppen erstellen"
+  },
+  "UnassignedPanel": {
+    "unassignedTeams": "Nicht zugewiesene Teams",
+    "allTeamsAssigned": "Alle Teams zugewiesen",
+    "dropToUnassign": "Zum Entfernen hier ablegen"
+  },
+  "LeaderboardPage": {
+    "leaderboard": "Bestenliste",
+    "rank": "Rang",
+    "team": "Team",
+    "wins": "Siege",
+    "losses": "Niederlagen",
+    "cups": "Cups",
+    "lastRound": "Letzte Runde",
+    "status": "Status",
+    "active": "Aktiv",
+    "out": "Aus",
+    "noRounds": "Keine Runden verfügbar",
+    "noTeams": "Keine Teams in diesem Turnier",
+    "startRound": "Starte eine Runde, um den Stand hier zu sehen"
+  },
+  "ForbiddenPage": {
+    "accessDenied": "Zugriff verweigert",
+    "adminRoleRequired": "Du hast nicht die beerpong-admin Rolle.",
+    "backToPublic": "← Zurück zur öffentlichen Ansicht"
+  },
+  "SignOutButton": {
+    "signOut": "Abmelden"
+  }
+}
